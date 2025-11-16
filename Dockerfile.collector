@@ -1,0 +1,10 @@
+FROM golang:1.22-alpine AS build
+WORKDIR /src
+COPY . .
+RUN go build -o /bin/collector ./cmd/collector
+
+FROM alpine:3.20
+WORKDIR /app
+COPY --from=build /bin/collector /app/collector
+EXPOSE 4318
+ENTRYPOINT ["/app/collector"]

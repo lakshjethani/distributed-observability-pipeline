@@ -1,0 +1,10 @@
+FROM golang:1.22-alpine AS build
+WORKDIR /src
+COPY . .
+RUN go build -o /bin/alerter ./cmd/alerter
+
+FROM alpine:3.20
+WORKDIR /app
+COPY --from=build /bin/alerter /app/alerter
+ENTRYPOINT ["/app/alerter"]
+

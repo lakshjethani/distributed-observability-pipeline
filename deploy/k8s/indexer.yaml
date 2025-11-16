@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: indexer
+  namespace: observability-pipeline
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: indexer
+  template:
+    metadata:
+      labels:
+        app: indexer
+    spec:
+      serviceAccountName: pipeline-sa
+      containers:
+        - name: indexer
+          image: your-dockerhub-username/indexer:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KAFKA_BROKERS
+              value: "kafka:9092"
+            - name: KAFKA_TOPIC_TRACES
+              value: "otel-traces"
+            - name: KAFKA_TOPIC_LOGS
+              value: "otel-logs"
+            - name: KAFKA_CONSUMER_GROUP
+              value: "indexer"
+            - name: ELASTICSEARCH_ADDR
+              value: "http://elasticsearch:9200"
+            - name: ELASTICSEARCH_INDEX_TRACES
+              value: "otel-traces"
+            - name: ELASTICSEARCH_INDEX_LOGS
+              value: "otel-logs"
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"

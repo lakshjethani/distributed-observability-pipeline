@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alerter
+  namespace: observability-pipeline
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: alerter
+  template:
+    metadata:
+      labels:
+        app: alerter
+    spec:
+      serviceAccountName: pipeline-sa
+      containers:
+        - name: alerter
+          image: your-dockerhub-username/alerter:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KAFKA_BROKERS
+              value: "kafka:9092"
+            - name: KAFKA_TOPIC_LOGS
+              value: "otel-logs"
+            - name: KAFKA_CONSUMER_GROUP
+              value: "alerter"
+            - name: ALERT_ERROR_RATE_THRESHOLD
+              value: "0.05"
+            - name: ALERT_WINDOW
+              value: "1m"
+            - name: ALERT_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: alert-webhook
+                  key: url
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+
